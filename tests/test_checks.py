@@ -65,6 +65,16 @@ class Parsers(unittest.TestCase):
             ("widget", "not on a release (v1.2.0-3-gabc1234)", "kosha update widget")])
         self.assertEqual(C.parse_kosha("━━ Doctor ━━\n  ✓ demo healthy\nSummary: Healthy 1"), [])
 
+    def test_kosha_package_with_several_findings(self):
+        text = ("━━ Findings ━━━━━━\n"
+                "widget\n"
+                "  ├ needs demo-cli on PATH\n"
+                "  ╰ not on a release (v1.2.0-3-gabc1234)   fix: kosha update widget\n"
+                "Summary:  Healthy 3  ·  Need attention 1\n")
+        self.assertEqual(C.parse_kosha(text), [
+            ("widget", "needs demo-cli on PATH", ""),
+            ("widget", "not on a release (v1.2.0-3-gabc1234)", "kosha update widget")])
+
     def test_paccache(self):
         self.assertEqual(C.parse_paccache("==> finished dry run: 12 candidates (disk space saved: 1.20 GiB)"),
                          (12, int(1.2 * 1024 ** 3)))

@@ -6,7 +6,7 @@ The core modules (cli, watcher, checks, journal, store...) are standard
 library only and import without Vyom or GTK. `Plugin`, the Vyom panel, is
 loaded only when Vyom asks for it (dhanvantari/panel.py imports vyom and gi).
 """
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 
 # KEYBINDS (generated from dhanvantari/vim.py by scripts/keybinds.py; don't edit by hand)
 # keybind: Vyom/health:normal | Enter | Fix the selected finding (asks first; you approve the commands in dvarapala)

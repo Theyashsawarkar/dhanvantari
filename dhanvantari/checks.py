@@ -153,7 +153,8 @@ def parse_verify(text):
 
 def parse_kosha(text):
     """kosha doctor's findings as [(package, what, fix command or "")]:
-    a package's name on its own line, then "  ╰ what   fix: command"."""
+    a package's name on its own line, then "  ╰ what   fix: command", or
+    several: "  ├ what" ... "  ╰ what" (each one a finding of that package)."""
     out, pkg, on = [], "", False
     for line in ANSI.sub("", text or "").splitlines():
         if "Findings" in line and line.lstrip().startswith(("━", "─", "=")):
@@ -163,10 +164,11 @@ def parse_kosha(text):
             continue
         if line.startswith("Summary"):
             break
-        if line and not line[0].isspace():
+        tree = line.lstrip().startswith(("╰", "├", "└", "│"))
+        if line and not line[0].isspace() and not tree:
             pkg = line.strip()
             continue
-        s = line.strip().lstrip("╰└-•").strip()
+        s = line.strip().lstrip("╰├└│-•").strip()
         if s and pkg:
             what, _, fix = s.partition("fix:")
             out.append((pkg, what.strip(), fix.strip()))

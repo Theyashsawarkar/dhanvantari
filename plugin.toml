@@ -1,7 +1,7 @@
 name = "dhanvantari"
 title = "Health"
 description = "The desktop's health tracker: failed units and crash loops, new errors in any tool's log, disk, Docker, caches and idle memory, with fixes you approve in dvarapala."
-version = "0.1.1"
+version = "0.1.2"
 vyom = "0.15.0"
 icon = "󰗶"
 color = "rose"

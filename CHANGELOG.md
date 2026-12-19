@@ -2,6 +2,12 @@
 
 Newest first. Releases are tags (`vX.Y.Z`).
 
+## v0.1.2 -- 2026-12-19
+
+- **A tool with two kosha findings showed up as a tool named "├".** `kosha
+  doctor` lists several findings of one package as a tree (`├ ...` then
+  `╰ ...`); each line is now read as that package's finding.
+
 ## v0.1.1 -- 2026-12-19
 
 - **The sweep's timer skipped kosha and vayu-verify without a word.** systemd
