@@ -247,11 +247,16 @@ def tiro(text):
             open(ttf, "wb").write(r.read())
     try:
         from fontTools import subset
-        opts = subset.Options(); opts.flavor = "woff2"; opts.layout_features = ["*"]
+        opts = subset.Options()
+        opts.flavor = "woff2"
+        opts.layout_features = ["*"]
         f = subset.load_font(ttf, opts)
-        s = subset.Subsetter(opts); s.populate(text=text + "।॥ "); s.subset(f)
+        s = subset.Subsetter(opts)
+        s.populate(text=text + "।॥ ")
+        s.subset(f)
         import io
-        buf = io.BytesIO(); subset.save_font(f, buf, opts)
+        buf = io.BytesIO()
+        subset.save_font(f, buf, opts)
         return buf.getvalue()
     except ImportError:
         return open(ttf, "rb").read()
@@ -263,7 +268,7 @@ def svg(body, size=18, cls="ic", fill="none"):
             f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{body}</svg>')
 
 
-I = {
+ICON = {
     "tour": '<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5Z" fill="currentColor"/>',
     "features": '<path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.4L12 15.5l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6Z"/>',
     "install": '<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/>',
@@ -290,7 +295,7 @@ ORBS = ["keys", "live", "file"]
 
 
 def fl(cls, href, label, icon):
-    return (f'<a class="fl {cls}" href="{href}" aria-label="{label}"><span class="ic">{svg(I[icon], 17, "")}</span>'
+    return (f'<a class="fl {cls}" href="{href}" aria-label="{label}"><span class="ic">{svg(ICON[icon], 17, "")}</span>'
             f'<span class="lb" aria-hidden="true"><span class="t">{label}</span></span></a>')
 
 
@@ -317,7 +322,8 @@ def bullets(text):
         elif cur is not None and line.startswith("  ") and line.strip():
             cur += " " + line.strip()
         elif cur is not None and not line.strip():
-            items.append(cur); cur = None
+            items.append(cur)
+            cur = None
     if cur is not None:
         items.append(cur)
     return items
@@ -410,7 +416,7 @@ document.documentElement.classList.add("js");setTimeout(function(){{document.doc
 
 def tab(href, icon, label, on=False):
     cur = ' class="on" aria-current="page"' if on else ""
-    return f'    <a href="{href}"{cur}>{svg(I[icon])}<span class="lb">{label}</span></a>\n'
+    return f'    <a href="{href}"{cur}>{svg(ICON[icon])}<span class="lb">{label}</span></a>\n'
 
 
 def extra_tabs(meta, depth, active=""):
@@ -462,15 +468,27 @@ def home_page(meta, md, changelog, adrs, has_guide_sections, assets):
                   f'loading="eager"></figure>')
     else:
         figure = ""
+    # a retired tool (site.toml [retired] by, why): its page stays for anyone who still wants it, and says what replaced it
+    ret = meta.get("retired")
+    retired = (f'<p class="retired"><span class="dot" aria-hidden="true"></span><span>Retired from Vayu: {inline(ret["why"], link)} '
+               f'It still works, and its code stays here for anyone who wants it.</span></p>') if ret else ""
+    early = meta.get("early")     # a tool still early in development (site.toml [early] why): said plainly, up front
+    if early and not ret:
+        retired = (f'<p class="retired early"><span class="dot" aria-hidden="true"></span><span>Early in development: '
+                   f'{inline(early["why"], link)}</span></p>')
+    cta = (f'<a class="btn primary" href="{home(ret["by"])}">Use {esc(ret.get("by_name", ret["by"]))} instead</a><a class="btn" href="#install">Install {esc(name)} anyway</a>'
+           if ret else
+           f'<a class="btn primary" href="#install">Install {esc(name)}</a>'
+           + ('<a class="btn" href="try.html">Try it in your browser</a>' if meta.get("demo") else '<a class="btn" href="#features">See what it does</a>'))
     hero = f"""<header class="hero">
   <a class="brand" href="#top" aria-label="{esc(name)}"><img class="logo tile" src="assets/logo.svg" alt="" width="76" height="76"><span aria-hidden="true">{esc(name)}</span></a>
   <h1 class="verse{' long' if max(len(l1.strip()), len(l2.strip())) > 30 else ''}" lang="sa"><span class="sr-only" lang="en">{esc(name)}. </span><span class="l1">{esc(l1.strip())}</span><span class="l2">{esc(l2.strip())}</span></h1>
   <p class="gloss">{esc(meta["shloka_meaning"])}<cite>{esc(meta["shloka_source"])}</cite></p>
   <div class="hero-row">
     <div class="pitch">
-      <p class="lead">{inline(lead, link)}</p>
+      {retired}<p class="lead">{inline(lead, link)}</p>
       <p class="more">{inline(more, link)}</p>
-      <div class="cta"><a class="btn primary" href="#install">Install {esc(name)}</a>{'<a class="btn" href="try.html">Try it in your browser</a>' if meta.get("demo") else f'<a class="btn" href="#features">See what it does</a>'}</div>
+      <div class="cta">{cta}</div>
     </div>
     {figure}
   </div>
@@ -485,7 +503,7 @@ def home_page(meta, md, changelog, adrs, has_guide_sections, assets):
             if m:
                 ideas.append({"title": m.group(1).rstrip(":"), "text": first_sentence(m.group(2))})
     idea_html = "".join(
-        f'<div class="idea"><span class="orb" aria-hidden="true">{svg(I[i.get("icon") or ORBS[k % 3]], 22, "")}</span>'
+        f'<div class="idea"><span class="orb" aria-hidden="true">{svg(ICON[i.get("icon") or ORBS[k % 3]], 22, "")}</span>'
         f'<h3>{inline(i["title"], link)}</h3><p>{inline(i["text"], link)}</p></div>' for k, i in enumerate(ideas[:3]))
     why = (f"""<section id="why" class="block" aria-labelledby="why-h">
     <div class="head"><h2 id="why-h">{esc(meta.get("why_title", "Made to stay out of your way"))}</h2><p>{inline(meta.get("why_text", f"What {name} is built around."), link)}</p></div>
@@ -506,11 +524,23 @@ def home_page(meta, md, changelog, adrs, has_guide_sections, assets):
     # install: with kosha (Vayu's package manager) or by hand, then what it needs
     inst = section(md, "Install")
     hand = meta.get("install_hand") or code_block(section(md, "Install") if not section(inst, "Install") else section(inst, "Install")) or code_block(inst)
-    hand = "\n".join(l for l in hand.splitlines() if l.strip() and not l.strip().startswith("#")).strip()
+    hand = "\n".join(ln for ln in hand.splitlines() if ln.strip() and not ln.strip().startswith("#")).strip()
     hand_first = re.sub(r"\s+#.*$", "", hand.splitlines()[0]) if hand else f"git clone {GH}/{name}"
     reqs = bullets(section(inst, "Requirements"))[:3]
     kosha_cmd = meta.get("install_kosha", f"kosha install {name}")
-    cards = f"""<div class="chan" role="radiogroup" aria-label="How to install" data-repo="Theyashsawarkar/{name}">
+    if meta.get("install_cards"):          # a tool installed some other way (ekatva: built from source) names its own cards
+        first = meta["install_cards"][0]["cmd"]
+        cards = (f'<div class="chan" role="radiogroup" aria-label="How to install" data-repo="Theyashsawarkar/{name}">'
+                 + "".join(f'<button class="ch glass" type="button" role="radio" aria-checked="{"true" if k == 0 else "false"}"'
+                           f'{"" if k == 0 else " tabindex=" + chr(34) + "-1" + chr(34)} data-cmd="{esc(c["cmd"])}">'
+                           f'<span class="top"><span class="dot" aria-hidden="true"></span><span class="name">{esc(c["name"])}</span>'
+                           f'<span class="ver">{esc(c.get("ver", ""))}</span></span><span class="what">{inline(c["what"], link)}</span>'
+                           f'<span class="tag {c.get("kind", "good")}">{esc(c["tag"])}</span></button>'
+                           for k, c in enumerate(meta["install_cards"]))
+                 + f'</div>\n    <pre class="snippet"><code id="install-cmd">{esc(first)}</code><button class="copy" type="button">Copy</button></pre>')
+    else:
+        cards = ""
+    cards = cards or f"""<div class="chan" role="radiogroup" aria-label="How to install" data-repo="Theyashsawarkar/{name}">
       <button class="ch glass" type="button" role="radio" aria-checked="true" data-cmd="{esc(kosha_cmd)}">
         <span class="top"><span class="dot" aria-hidden="true"></span><span class="name">With kosha</span><span class="ver" data-ver="stable"></span></span>
         <span class="what">Vayu's package manager: the newest release, its dependencies, and updates with <code>kosha update</code>.</span>
@@ -527,13 +557,13 @@ def home_page(meta, md, changelog, adrs, has_guide_sections, assets):
     does_html = "".join(f'<p class="row"><i class="ok" aria-hidden="true">✓</i><span>{inline(d, link)}</span></p>' for d in does[:3])
     trouble = "guide.html#troubleshooting" if section(md, "Troubleshooting") else f"{GH}/{name}/issues"
     install = f"""<section id="install" class="block" aria-labelledby="install-h">
-    <div class="head"><h2 id="install-h">Install {esc(name)}</h2><p>{inline(meta.get("install_text", f"One line with kosha, or by hand from the repository."), link)}</p></div>
+    <div class="head"><h2 id="install-h">Install {esc(name)}</h2><p>{inline(meta.get("install_text", "One line with kosha, or by hand from the repository."), link)}</p></div>
     {cards}
     <div class="checks">
       {f'<div><h3>You need</h3>{need}</div>' if need else ""}
       <div><h3>It does</h3>{does_html}</div>
       <div><h3>If something fails</h3>
-        <p class="row"><i class="look" aria-hidden="true">!</i><span><code>kosha doctor</code> says what's wrong</span></p>
+        {"" if meta.get("install_cards") else '<p class="row"><i class="look" aria-hidden="true">!</i><span><code>kosha doctor</code> says what' + "'" + 's wrong</span></p>'}
         <p class="row"><i class="look" aria-hidden="true">!</i><span><a href="{trouble}">Troubleshooting</a> lists known problems</span></p>
         <p class="row"><i class="look" aria-hidden="true">!</i><span><a href="{GH}/{name}/issues">Report a problem</a> on GitHub</span></p></div>
     </div>
@@ -542,7 +572,10 @@ def home_page(meta, md, changelog, adrs, has_guide_sections, assets):
     # read more: the guide's big sections, the decisions and the changelog
     boxes = []
     guide_secs = [h for h in re.findall(r"^## (.+)$", md, re.M) if h not in ("Contents", "Features", "Install", "License", "Contributing")]
-    if guide_secs:
+    if meta.get("_handbook"):
+        boxes.append(f'<a class="bx glass b-guide" href="handbook.html"><h3>The handbook</h3><p>Every feature, guide and reference, page by page.</p>'
+                     f'<span class="art lines" aria-hidden="true">{"".join(f"<span>{esc(g)}</span>" for g in meta["_handbook"][:6])}</span></a>')
+    elif guide_secs:
         boxes.append(f'<a class="bx glass b-guide" href="guide.html"><h3>The guide</h3><p>Everything in one page: install, use, configure.</p>'
                      f'<span class="art lines" aria-hidden="true">{"".join(f"<span>{esc(strip_md(h))}</span>" for h in guide_secs[:6])}</span></a>')
     for title, cls, text in (("Usage", "b-use", "Every key and command."), ("Configuration", "b-conf", "Every setting, and where it lives."),
@@ -592,7 +625,7 @@ def doc_page(meta, title, sub, article, toc, depth=0, active=""):
 {signoff(meta)}"""
     tabs = (tab(f"{up}index.html", "tour", "Home") + tab(f"{up}guide.html", "docs", "Guide", active == "guide")
             + tab(f"{up}changelog.html", "release", "Changelog", active == "changelog")
-            + (tab(f"{up}adr/index.html", "file", "Decisions", active == "adr") if active != "noadr" else "")
+            + (tab(f"{up}adr/index.html", "file", "Decisions", active == "adr") if meta.get("_has_adrs") else "")
             + extra_tabs(meta, depth, active) + tab(f"{GH}/{name}", "github", "GitHub"))
     return shell(meta, f"{title} · {name}", sub or meta["tagline"], body, depth, tabs)
 
@@ -618,6 +651,44 @@ def adr_meta(md):
             date.group(1).strip() if date else "", re.sub(r"\s+", " ", ctx.group(1)).strip() if ctx else "")
 
 
+# ===================================================================== a handbook (site.toml pages_dir)
+ASIDE = {"note": "Note", "tip": "Tip", "caution": "Careful", "danger": "Danger"}
+
+
+def asides(md):
+    """Starlight's :::note[Title] ... ::: asides as blockquotes with their title in bold."""
+    def one(m):
+        title = m.group(2) or ASIDE.get(m.group(1), m.group(1).capitalize())
+        body = "\n".join("> " + ln if ln.strip() else ">" for ln in m.group(3).strip("\n").splitlines())
+        return f"> **{title}**\n>\n{body}\n"
+    return re.sub(r"(?ms)^:::(\w+)(?:\[(.*?)\])?\s*\n(.*?)\n:::\s*$", one, md)
+
+
+def handbook(meta, link_map):
+    """[(rel, title, description, body)] from site.toml pages_dir (*.md; front matter title/description), grouped by folder
+    in the order of [[pages_groups]] (dir, label)."""
+    root = os.path.join(ROOT, meta["pages_dir"])
+    order = {g["dir"]: i for i, g in enumerate(meta.get("pages_groups", []))}
+    pages = []
+    for d, _, fs in os.walk(root):
+        for f in sorted(fs):
+            if not f.endswith(".md"):
+                continue
+            rel = os.path.relpath(os.path.join(d, f), root)[:-3]
+            text = open(os.path.join(d, f), encoding="utf-8").read()
+            fm, body = {}, text
+            m = re.match(r"(?s)\A---\n(.*?)\n---\n", text)
+            if m:
+                body = text[m.end():]
+                for line in m.group(1).splitlines():
+                    k, _, v = line.partition(":")
+                    if k.strip() in ("title", "description"):
+                        fm[k.strip()] = v.strip().strip('"').strip("'")
+            pages.append((rel, fm.get("title", rel), fm.get("description", ""), body))
+    pages.sort(key=lambda p: (order.get(p[0].split("/")[0], 99), p[0]))
+    return pages
+
+
 # ===================================================================== build
 KIT_OUT = {"assets/home.css", "assets/home.js", "assets/fonts/inter.woff2", "assets/fonts/jetbrains-mono-latin.woff2",
            "assets/fonts/instrument-serif-italic.woff2", "assets/fonts/tiro-vayu.woff2", "assets/tour/backdrop.webp",
@@ -630,7 +701,14 @@ def build():
     name = meta["name"]
     files = {}
 
+    own = {}                                   # the handbook's pages, once read: a link to this site's own address goes there
+
     def link_map(u):
+        if u.startswith(home(name)) and own:
+            key, _, anchor = u[len(home(name)):].partition("#")
+            key = key.strip("/")
+            if key in own or not key:
+                return (key + ".html" if key else "index.html") + ("#" + anchor if anchor else "")
         if u.startswith(("http://", "https://", "#", "mailto:")):
             return u
         u = u.lstrip("./")
@@ -682,12 +760,46 @@ def build():
     clean = re.sub(r"(?m)^# .*\n", "", clean, count=1)
     vers = versions(open(os.path.join(ROOT, "CHANGELOG.md")).read()) if os.path.exists(os.path.join(ROOT, "CHANGELOG.md")) else []
     changelog = []
-    for v, date, body in vers:
-        first = next((b for b in bullets(body)), "") or next((l for l in body.splitlines() if l.strip() and not l.startswith("#")), "")
+    for v, _date, body in vers:
+        first = next((b for b in bullets(body)), "") or next((ln for ln in body.splitlines() if ln.strip() and not ln.startswith("#")), "")
         changelog.append((v if v[0:1] in "vU" else "v" + v, first[:120]))
     adrdir = os.path.join(ROOT, "docs", "adr")
     adrs = sorted(f for f in os.listdir(adrdir) if re.match(r"\d{4}-.+\.md$", f)) if os.path.isdir(adrdir) else []
+    meta["_has_adrs"] = bool(adrs)
 
+    if meta.get("pages_dir") and os.path.isdir(os.path.join(ROOT, meta["pages_dir"])):
+        pages = handbook(meta, link_map)
+        slugs = {rel for rel, *_ in pages}
+        own.update(dict.fromkeys(slugs))
+
+        def plink(u, depth):
+            up = "../" * depth
+            if u.startswith("/"):
+                key, _, anchor = u.strip("/").partition("#")
+                key = key.strip("/")
+                if key in slugs:
+                    return up + key + ".html" + ("#" + anchor if anchor else "")
+                return up + ("index.html" if not key else key)
+            m = link_map(u)
+            return m if m.startswith(("http", "#", "mailto:")) else up + m
+        labels = {g["dir"]: g["label"] for g in meta.get("pages_groups", [])}
+        cards, last = [], None
+        for rel, title, desc, body in pages:
+            depth = rel.count("/")
+            toc = []
+            art = markdown(asides(body), lambda u, d=depth: plink(u, d), toc)
+            files[rel + ".html"] = doc_page(meta, title, desc, art, [(lvl, t, a_) for lvl, a_, t in toc], depth, "handbook").encode()
+            group = rel.split("/")[0] if "/" in rel else ""
+            if group != last:
+                cards.append(f'<h2 id="{slug(group or "pages")}">{esc(labels.get(group, group.capitalize() or "Pages"))}</h2>')
+                last = group
+            cards.append(f'<a class="card glass" href="{rel}.html"><h3>{esc(title)}</h3><p>{esc(desc)}</p></a>')
+        body = "".join(f'<div class="cards">{c}</div>' if c.startswith("<a") else c for c in cards)
+        body = re.sub(r'</div><div class="cards">', "", body)
+        files["handbook.html"] = doc_page(meta, "The handbook", meta.get("pages_text", f"Everything about {name}, page by page."),
+                                          body, [(2, labels.get(g, g.capitalize()), slug(g)) for g in dict.fromkeys(
+                                              r.split("/")[0] for r, *_ in pages if "/" in r)], 0, "handbook").encode()
+        meta["_handbook"] = [labels.get(g, g.capitalize()) for g in dict.fromkeys(r.split("/")[0] for r, *_ in pages if "/" in r)]
     files["index.html"] = home_page(meta, readme, changelog, adrs, True, assets).encode()
 
     # the guide: the whole README
@@ -717,8 +829,9 @@ def build():
             num, st, out_name = f[:4], status.split()[0].lower().strip(".,"), f[:-3] + ".html"
             md = re.sub(r"(?mi)^\*\*(Status|Date):?\*\*.*\n?", "", md)
             md = re.sub(r"(?m)^# .*\n", "", md, count=1)
-            body = markdown(md, lambda u: "../" + link_map(u) if not u.startswith(("http", "#")) and not u.endswith(".md") else
-                            (os.path.basename(u)[:-3] + ".html" if re.match(r"\d{4}-", os.path.basename(u)) else link_map(u)), None)
+            body = markdown(md, lambda u: u if u.startswith(("http", "#", "mailto:")) else
+                            ("../" + link_map(u) if not u.endswith(".md") else
+                             (os.path.basename(u)[:-3] + ".html" if re.match(r"\d{4}-", os.path.basename(u)) else link_map(u))), None)
             head = f'<p class="adrmeta"><span class="status {st}">{esc(status)}</span><span>ADR {num}{" · " + esc(date) if date else ""}</span></p>'
             card_title = re.sub(r"^\d+\.\s*", "", title)
             files["adr/" + out_name] = doc_page(meta, card_title, "", head + body, [], 1, "adr").encode()
