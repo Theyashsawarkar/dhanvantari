@@ -1,0 +1,30 @@
+# The project website (docs/): built by scripts/build-site.py
+name = "dhanvantari"
+sanskrit = "धन्वन्तरि"
+meaning = "physician of the gods"
+tagline = "The desktop's health tracker: it watches every log, sweeps units, disk, Docker, caches and memory, tells you what's out of place, and fixes only what you approve."
+color = "rosewater"
+kind = "a command and a Vyom tool"
+logo = "assets/logo.svg"
+shloka = "स वै भगवतः साक्षाद्विष्णोरंशांशसम्भवः ।\nधन्वन्तरिरिति ख्यात आयुर्वेददृगिज्यभाक् ॥"
+shloka_meaning = "He was indeed a portion of a portion of Lord Viṣṇu himself, known as Dhanvantari, the seer of Āyurveda, the science of life, who receives a share of the offerings."
+shloka_source = "Bhāgavata Purāṇa 8.8.34"
+
+# the home page (scripts/build-site.py): the pitch and three ideas
+lead = "Your desktop's health, watched."
+more = "Dhanvantari follows every log as it's written and sweeps units, disk, Docker, caches and memory every six hours. When something is out of place it tells you once, with the exact commands that fix it, and runs them only after you approve them in dvarapala."
+
+[[ideas]]
+title = "Crash Loops Caught"
+text = "A service that fails and restarts all day no longer hides."
+icon = "eye"
+
+[[ideas]]
+title = "Event-Driven"
+text = "It follows the journal: nothing polls, nothing wakes."
+icon = "live"
+
+[[ideas]]
+title = "Fixes You Approve"
+text = "Never cleans by itself. Every fix asks you first."
+icon = "shield"

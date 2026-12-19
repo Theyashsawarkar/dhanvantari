@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile
+        run: python -m py_compile dhanvantari/*.py bin/dhanvantari tests/*.py scripts/*.py
+      - name: Tests (made-up data, standard library only)
+        run: python -m unittest discover -s tests -v
+      - name: The core imports without Vyom or GTK
+        run: |
+          python - <<'EOF'
+          import sys
+          sys.modules["gi"] = None
+          import dhanvantari.cli, dhanvantari.watcher, dhanvantari.checks, dhanvantari.mcp  # noqa: F401
+          EOF
+      - name: plugin.toml
+        run: |
+          python - <<'EOF'
+          import re, tomllib
+          m = tomllib.load(open("plugin.toml", "rb"))
+          for key in ("name", "title", "version", "vyom", "icon", "color", "description"):
+              assert m.get(key), f"plugin.toml: missing {key}"
+          assert m["name"] == "dhanvantari", m["name"]
+          v = re.search(r'VERSION = "([^"]+)"', open("dhanvantari/__init__.py").read()).group(1)
+          assert v == m["version"], f"VERSION {v} != plugin.toml {m['version']}"
+          assert f"## v{m['version']} " in open("CHANGELOG.md").read(), "CHANGELOG.md: no entry for this version"
+          EOF
+      - name: Every key is documented
+        run: |
+          python - <<'EOF'
+          import pathlib, re
+          readme = pathlib.Path("README.md").read_text()
+          missing = []
+          for path in pathlib.Path("dhanvantari").rglob("*.py"):
+              for line in path.read_text().splitlines():
+                  m = re.match(r"#\s*keybind:\s*Vyom/[^|]+\|\s*([^|]+?)\s*\|", line)
+                  if m and f"`{m.group(1)}`" not in readme:
+                      missing.append(m.group(1))
+          assert not missing, f"keys missing from README.md: {missing}"
+          EOF
+      - name: Keys match the keymap
+        run: |
+          git clone --depth 1 https://github.com/Theyashsawarkar/vyom /tmp/vyom
+          VYOM_CORE=/tmp/vyom python3 scripts/keybinds.py --check
+      - name: Website is up to date
+        run: python3 scripts/build-site.py --check

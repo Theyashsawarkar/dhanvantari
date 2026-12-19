@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The guide · dhanvantari</title>
+<meta name="description" content="The desktop&#x27;s health tracker: it watches every log, sweeps units, disk, Docker, caches and memory, tells you what&#x27;s out of place, and fixes only what you approve.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="The guide · dhanvantari">
+<meta property="og:description" content="The desktop&#x27;s health tracker: it watches every log, sweeps units, disk, Docker, caches and memory, tells you what&#x27;s out of place, and fixes only what you approve.">
+<meta property="og:image" content="https://dhanvantari.theyashsawarkar.dev/assets/tour/poster.webp">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/tiro-vayu.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* the page waits, hidden, for its fonts (home.js then adds "ready"); if that never comes, show it anyway */
+document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("ready")},2500)</script>
+<link rel="stylesheet" href="assets/home.css">
+<script src="assets/home.js" defer></script>
+</head>
+<body id="top">
+<canvas class="breeze" aria-hidden="true"></canvas>
+<header class="doc-head wrap">
+  <a class="brand" href="index.html" aria-label="dhanvantari, home"><img class="logo tile" src="assets/logo.svg" alt="" width="56" height="56"><span aria-hidden="true">dhanvantari</span></a>
+  <h1>The guide</h1>
+  <p class="sub">The desktop's health tracker: it watches every log, sweeps units, disk, Docker, caches and memory, tells you what's out of place, and fixes only what you approve.</p>
+</header>
+<main class="doc wrap">
+  <nav class="toc glass" aria-label="On this page"><p>On this page</p><a href="#features" class="l2">Features</a><a href="#how-it-works" class="l2">How it works</a><a href="#install" class="l2">Install</a><a href="#on-its-own" class="l3">On its own</a><a href="#in-vayu" class="l3">In Vayu</a><a href="#the-waybar-module" class="l3">The waybar module</a><a href="#usage" class="l2">Usage</a><a href="#the-panel" class="l2">The panel</a><a href="#what-it-checks" class="l2">What it checks</a><a href="#configuration" class="l2">Configuration</a><a href="#for-ai-agents" class="l2">For AI agents</a><a href="#troubleshooting" class="l2">Troubleshooting</a><a href="#development" class="l2">Development</a><a href="#license" class="l2">License</a></nav>
+  <article class="prose"><blockquote><p><em>Dhanvantari</em> (धन्वन्तरि) is the physician of the gods, who rose from the churned ocean carrying the pot of amṛta and gave the world Āyurveda: here, the one who keeps an eye on your desktop's health.</p></blockquote>
+<p>Dhanvantari keeps track of everything on your desktop that can quietly go wrong: a service that fails and restarts 118 times in two hours without anyone noticing, Docker holding 100 GB of images nothing uses, a cache nobody has touched in months, a worker idling at half a gigabyte, a new error in a tool's log. It tells you when something is out of place, once, and offers the exact commands that fix it. <strong>It never cleans or fixes anything by itself</strong>: every fix opens in <a href="https://github.com/Theyashsawarkar/dvarapala">dvarapala</a>'s approval window, and only what you tick runs.</p>
+<h2 id="features"><a class="anchor" href="#features">#</a>Features</h2>
+<ul><li><strong>Live, without polling.</strong> One <code>journalctl --follow</code> for the system and user journals: errors, unit failures and coredumps arrive as they're written. With nothing happening, nothing wakes.</li><li><strong>Crash loops caught.</strong> A unit that fails 3 times in 10 minutes is a crash loop, even when <code>Restart=</code> brings it back each time and it never shows as failed.</li><li><strong>New errors, per tool.</strong> Each error's message is reduced to a signature (numbers, hex, ids and paths taken out) and kept per tool; a new one is told once, then it stays quiet about it for 6 hours.</li><li><strong>One notification, not twenty.</strong> Errors arriving within 30 seconds are told together; a notification has <strong>Fix</strong>, <strong>Ignore</strong> and <strong>Details</strong>.</li><li><strong>A sweep every 6 hours.</strong> Failed and restarting units (user and system), Vayu's drift (<code>vayu-verify</code>, <code>kosha doctor</code>), disk use, Docker's reclaimable space, pacman's and yay's caches, big untouched caches, the journal and core dumps, idle memory hogs, memory pressure, swap and duplicate daemons.</li><li><strong>Every log, counted.</strong> Each tool's errors and warnings per day for 14 days, read incrementally (only what's new since the last sweep).</li><li><strong>Fixes you approve.</strong> The exact commands, through dvarapala: as you or as root, each with its reason; you tick the ones to run.</li><li><strong>A bar dot only when something's wrong.</strong> <code>dhanvantari bar</code> for waybar, refreshed by a signal, not an interval.</li><li><strong>A panel</strong> in Vyom: Now, Logs (a 14-day chart and recent lines per tool) and Resources.</li><li><strong>For agents:</strong> <code>dhanvantari mcp</code>, so an AI agent reads the same findings and proposes the same fixes, through your approval.</li></ul>
+<h2 id="how-it-works"><a class="anchor" href="#how-it-works">#</a>How it works</h2>
+<pre class="code" data-lang=""><code>journalctl --follow ──▶ dhanvantari watch (user service) ─┐
+                                                          ├─▶ ~/.local/state/dhanvantari ─▶ status · bar · panel · mcp
+timer (10 min after login, every 6 h) ─▶ dhanvantari check ┘                  │
+                                                                              ▼
+                               notify-send: Fix ─▶ dhanvantari fix ID ─▶ dvarapala (you approve) ─▶ the commands run</code></pre>
+<ul><li><code>dhanvantari watch</code> reads only lines at priority <code>err</code> or worse, plus systemd's unit-failure and coredump lines (<a href="adr/0003-follow-the-journal.html">ADR 3</a>). It keeps the counts in <code>live.json</code> and tells only what's new.</li><li><code>dhanvantari check</code> is a oneshot on a timer. Each check returns findings; only <strong>new or worse</strong> ones notify.</li><li>A fix is never run by Dhanvantari itself (<a href="adr/0004-fixes-go-through-approval.html">ADR 4</a>).</li></ul>
+<h2 id="install"><a class="anchor" href="#install">#</a>Install</h2>
+<p>Requirements: Python 3.11+, systemd (its journal), <code>notify-send</code> (libnotify) and a notification server with actions, and <a href="https://github.com/Theyashsawarkar/dvarapala">dvarapala</a> for fixes. Optional: Docker, <code>paccache</code> (pacman-contrib), <a href="https://github.com/Theyashsawarkar/kosha">kosha</a>, <code>vayu-verify</code>, waybar, and <a href="https://github.com/Theyashsawarkar/vyom">Vyom</a> for the panel.</p>
+<p>To read system units' logs you need to be in the <code>systemd-journal</code> (or <code>wheel</code>) group; <code>dhanvantari doctor</code> says whether you can.</p>
+<h3 id="on-its-own"><a class="anchor" href="#on-its-own">#</a>On its own</h3>
+<pre class="code" data-lang="sh"><code>git clone https://github.com/Theyashsawarkar/dhanvantari ~/.local/share/dhanvantari
+ln -s ~/.local/share/dhanvantari/bin/dhanvantari ~/.local/bin/dhanvantari
+dhanvantari install      # writes and starts dhanvantari-watch.service and dhanvantari-check.timer
+dhanvantari doctor       # is everything in place?</code></pre>
+<p><code>dhanvantari install --print</code> shows the three units without writing them; <code>dhanvantari uninstall</code> stops and removes them (your state stays).</p>
+<h3 id="in-vayu"><a class="anchor" href="#in-vayu">#</a>In Vayu</h3>
+<p>kosha installs it (<code>kosha install dhanvantari</code>, which runs <code>bin/dhanvantari install</code>), and Vyom finds the panel in <code>~/.local/share/vyom/plugins/dhanvantari</code>. In Vayu the watcher is started from <code>sway-session.sh</code>'s <code>UNITS</code> list with the rest of the session.</p>
+<h3 id="the-waybar-module"><a class="anchor" href="#the-waybar-module">#</a>The waybar module</h3>
+<pre class="code" data-lang="jsonc"><code>&quot;custom/dhanvantari&quot;: {
+  &quot;exec&quot;: &quot;dhanvantari bar&quot;,
+  &quot;return-type&quot;: &quot;json&quot;,
+  &quot;signal&quot;: 9,                      // no interval: it changes when Dhanvantari signals
+  &quot;on-click&quot;: &quot;vyom dhanvantari&quot;,
+  &quot;tooltip&quot;: true
+}</code></pre>
+<p>The text is empty when all is well (waybar hides the module), else a dot and the count with the class <code>warn</code> or <code>error</code>. Style <code>#custom-dhanvantari.warn</code> yellow and <code>.error</code> red.</p>
+<h2 id="usage"><a class="anchor" href="#usage">#</a>Usage</h2>
+<pre class="code" data-lang=""><code>dhanvantari [status]            what&#x27;s out of place now (the default)
+dhanvantari check [--json] [--notify] [--only AREA,...]
+                                run the sweep now; --notify tells you about new or worse findings
+dhanvantari watch               follow the journal (what the user service runs)
+dhanvantari logs [TOOL] [--days N]
+                                errors and warnings per tool per day; one tool&#x27;s days and recent lines
+dhanvantari fix ID [--yes-dry-run]
+                                show a finding&#x27;s fix, then send it to dvarapala for your approval
+                                (--yes-dry-run: only show it and the request)
+dhanvantari ignore ID|SIG       mute a finding or an error signature
+dhanvantari unignore [ID|--all] list what&#x27;s muted, or unmute
+dhanvantari bar                 one line of JSON for a waybar custom module
+dhanvantari doctor [--json]     is the watcher running, the timer on, dvarapala, Docker, the journal there?
+dhanvantari install [--print]   write and start the user units (--print: only show them)
+dhanvantari uninstall           stop and remove them
+dhanvantari mcp                 an MCP server on stdio, for AI agents</code></pre>
+<p>The areas for <code>--only</code> are <code>units</code>, <code>vayu</code>, <code>disk</code>, <code>docker</code>, <code>caches</code>, <code>memory</code> and <code>logs</code>. <code>status --json</code> and <code>check --json</code> print every finding in full. Exit codes: <code>status --json</code> 1 when there's an error; <code>fix</code> 0 when everything you approved ran, 1 otherwise; <code>doctor</code> 1 when something it needs is missing.</p>
+<p>A finding's id says what it is: <code>crashloop:user:foo.service</code>, <code>failed:system:bar.service</code>, <code>sig:&lt;signature&gt;</code>, <code>unit:…</code>, <code>restarts:…</code>, <code>kosha:…</code>, <code>verify:…</code>, <code>disk:/</code>, <code>docker:images</code>, <code>docker:dangling</code>, <code>docker:buildcache</code>, <code>docker:containers</code>, <code>docker:volumes</code>, <code>cache:pacman</code>, <code>cache:yay</code>, <code>cache:paru</code>, <code>cache:home:&lt;folder&gt;</code>, <code>cache:journal</code>, <code>cache:coredumps</code>, <code>hog:&lt;process&gt;</code>, <code>dup:…</code>, <code>memory:pressure</code>, <code>memory:swap</code>.</p>
+<p>Notifications: <strong>Fix</strong> runs <code>dhanvantari fix ID</code> (dvarapala's window opens), <strong>Ignore</strong> mutes it (<code>dhanvantari unignore</code> brings it back), <strong>Details</strong> opens the panel (<code>vyom dhanvantari</code>), or, without Vyom, a notification with the summary. Errors are critical, warnings normal.</p>
+<h2 id="the-panel"><a class="anchor" href="#the-panel">#</a>The panel</h2>
+<p><code>vyom dhanvantari</code> (or <code>vyom dhanvantari logs</code> / <code>resources</code> for that tab). The strip at the top says <strong>All well</strong> in green, or the counts. It opens in normal mode: keys act, typing changes nothing; <code>/</code> types a filter.</p>
+<ul><li><strong>Now:</strong> the findings, worst first. The preview shows the detail and the fix's exact commands (<code>$</code> as you, <code>#</code> as root). <code>Enter</code> asks first, then dvarapala shows the commands; nothing runs until you approve them there.</li><li><strong>Logs:</strong> each tool's errors and warnings today, with a 14-day sparkline; the preview has the chart; <code>Enter</code> reads its recent lines.</li><li><strong>Resources:</strong> disk, Docker's reclaimable space, the caches and memory, each with its fix when there is one.</li></ul>
+<p align="center">
+  <img alt="The Logs tab: each tool's errors and warnings today with a sparkline, a 14-day chart and its recent lines" src="assets/screenshots/logs.webp" width="49%">
+  <img alt="The Resources tab: disk use, Docker's reclaimable space, the caches and memory" src="assets/screenshots/resources.webp" width="49%">
+</p>
+<p>While it's open it refreshes itself when the state changes (a file monitor, no polling). Made-up data for trying it out: <code>DHANVANTARI_DEMO=1 vyom daemon</code>.</p>
+<!-- KEYS (generated by scripts/keybinds.py from dhanvantari/vim.py) -->
+<p>Vyom's vim keys work too: <code>?</code> and <code>Space ?</code> list every key, <code>Space Space</code> is the palette, <code>q</code> closes, <code>Esc</code> steps back, <code>Space u f</code> is fullscreen, <code>Space r</code> refreshes, <code>j</code> / <code>k</code> move, <code>gg</code> / <code>G</code> jump, <code>/</code> searches.</p>
+<p><strong>Now and Resources (Dhanvantari opens in normal mode; <code>/</code> types a filter)</strong></p>
+<div class="table"><table><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody><tr><td><code>Enter</code></td><td>Fix the selected finding (asks first; you approve the commands in dvarapala)</td></tr><tr><td><code>I</code></td><td>Ignore the selected finding (u brings it back)</td></tr><tr><td><code>u</code></td><td>Bring back the last finding you ignored</td></tr><tr><td><code>c</code></td><td>Check everything now (the sweep)</td></tr><tr><td><code>y y</code></td><td>Copy the selected finding's fix commands</td></tr><tr><td><code>] e</code></td><td>Jump to the next error</td></tr><tr><td><code>[ e</code></td><td>Jump to the previous error</td></tr></tbody></table></div>
+<p><strong>Logs</strong></p>
+<div class="table"><table><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody><tr><td><code>Enter</code></td><td>Show the selected tool's recent errors and warnings</td></tr><tr><td><code>y y</code></td><td>Copy the selected tool's recent lines</td></tr></tbody></table></div>
+<p><strong>Leader (Space)</strong></p>
+<div class="table"><table><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody><tr><td><code>Space x x</code></td><td>Fix the selected finding (asks first; you approve the commands in dvarapala)</td></tr><tr><td><code>Space i i</code></td><td>Ignore the selected finding (u brings it back)</td></tr><tr><td><code>Space i u</code></td><td>Bring back the last finding you ignored</td></tr><tr><td><code>Space i a</code></td><td>Bring back every ignored finding (asks first)</td></tr><tr><td><code>Space u i</code></td><td>Show or hide the ignored findings</td></tr><tr><td><code>Space c c</code></td><td>Check everything now (the sweep)</td></tr><tr><td><code>Space c l</code></td><td>Count the logs now (only the log sweep)</td></tr><tr><td><code>Space y y</code></td><td>Copy the selected finding's fix commands</td></tr><tr><td><code>Space y d</code></td><td>Copy the selected finding's details</td></tr><tr><td><code>Space y l</code></td><td>Copy the selected tool's recent lines</td></tr></tbody></table></div>
+<!-- END KEYS -->
+<h2 id="what-it-checks"><a class="anchor" href="#what-it-checks">#</a>What it checks</h2>
+<p><strong>Live</strong> (the watcher):</p>
+<div class="table"><table><thead><tr><th>What</th><th>When it tells you</th></tr></thead><tbody><tr><td>A unit failed (user or system)</td><td>the first failure; then quiet for that unit for 6 h</td></tr><tr><td>A crash loop</td><td>3 failures of one unit within 10 minutes; told once</td></tr><tr><td>A coredump</td><td>a new (tool, signal): an error</td></tr><tr><td>A new error signature</td><td>the first time a tool logs it (priority <code>err</code> or worse); again only after 6 h</td></tr></tbody></table></div>
+<p>The tool is the user unit, else the unit, else the <code>SYSLOG_IDENTIFIER</code>. A finding from the watcher lasts an hour after a unit's last failure, a day for a new error.</p>
+<p><strong>The sweep</strong> (every 6 hours, 10 minutes after login, and <code>dhanvantari check</code>):</p>
+<div class="table"><table><thead><tr><th>Area</th><th>Check</th><th>Fix offered</th></tr></thead><tbody><tr><td>units</td><td>failed user and system units</td><td><code>systemctl [--user] restart UNIT</code></td></tr><tr><td>units</td><td>running units with <code>NRestarts</code> ≥ 5</td><td>(report)</td></tr><tr><td>vayu</td><td><code>kosha doctor</code>'s findings</td><td>its suggestion</td></tr><tr><td>vayu</td><td><code>vayu-verify</code>'s <code>FAIL</code> lines</td><td>its suggestion, when it has one</td></tr><tr><td>disk</td><td><code>/</code> and <code>/home</code> over 85% (warning) or 95% (error)</td><td>(the findings below say what can go)</td></tr><tr><td>docker</td><td>untagged images</td><td><code>docker image prune -f</code></td></tr><tr><td>docker</td><td>unused images (reclaimable)</td><td><code>docker image prune -a -f --filter until=720h</code></td></tr><tr><td>docker</td><td>build cache</td><td><code>docker builder prune -f</code></td></tr><tr><td>docker</td><td>containers stopped over 30 days ago</td><td><code>docker rm IDS</code></td></tr><tr><td>docker</td><td>volumes no container uses</td><td><strong>never</strong>: report only, they hold data</td></tr><tr><td>caches</td><td>pacman's cache (what <code>paccache</code> would free)</td><td><code>paccache -rk2</code> and <code>paccache -ruk0</code>, as root</td></tr><tr><td>caches</td><td>yay / paru build folders untouched for 30 days</td><td><code>find … -mtime +30 -exec rm -rf {} +</code></td></tr><tr><td>caches</td><td><code>~/.cache</code> folders over 2 GB untouched for 30 days</td><td><code>rm -rf</code> that folder</td></tr><tr><td>caches</td><td>the journal over 1 GB</td><td><code>journalctl --vacuum-size=500M</code>, as root</td></tr><tr><td>caches</td><td>core dumps over 1 GB</td><td>remove those older than a week, as root</td></tr><tr><td>memory</td><td>idle hogs: over 300 MB resident, under 0.1% of a CPU since the last sweep</td><td>restart its user service, when it has one</td></tr><tr><td>memory</td><td>memory pressure (<code>/proc/pressure/memory</code>)</td><td>(report)</td></tr><tr><td>memory</td><td>swap over 50% (warning) or 85% (error)</td><td>(report)</td></tr><tr><td>memory</td><td>the same daemon running twice</td><td>(report)</td></tr><tr><td>logs</td><td>each tool's errors and warnings per day</td><td>(the Logs tab and <code>dhanvantari logs</code>)</td></tr></tbody></table></div>
+<p>Docker is never woken up: if <code>docker.service</code> isn't running (it's often socket-activated), Docker isn't checked.</p>
+<h2 id="configuration"><a class="anchor" href="#configuration">#</a>Configuration</h2>
+<p>Everything works without a config. <code>~/.config/dhanvantari/config.toml</code> (or <code>$DHANVANTARI_CONFIG</code>) overrides any of these:</p>
+<pre class="code" data-lang="toml"><code>[watch]
+max_priority = 3            # journal lines at this priority or worse (3 = err)
+batch_seconds = 30          # errors this close together make one notification
+quiet_hours = 6             # quiet about a signature (or a unit) this long after telling
+crash_failures = 3          # this many failures...
+crash_window_minutes = 10   # ...within this window is a crash loop
+new_error_hours = 24        # a new error stays a finding this long
+unit_failed_hours = 1       # a failure or crash loop stays a finding this long after the last one
+resume_minutes = 15         # on restart, read what was missed if it&#x27;s this recent
+
+[notify]
+enabled = true
+quiet_hours = &quot;&quot;            # e.g. &quot;23:00-07:00&quot;: only errors notify then
+app = &quot;Dhanvantari&quot;
+
+[bar]
+signal = 9                  # pkill -RTMIN+9 waybar after each change; 0: off
+
+[units]
+restart_warn = 5
+
+[disk]
+paths = [&quot;/&quot;, &quot;/home&quot;]
+warn_percent = 85
+error_percent = 95
+
+[docker]
+enabled = true
+reclaim_warn_gb = 10        # less than this is a note, not a warning
+exited_days = 30
+unused_image_days = 30
+
+[caches]
+big_gb = 2
+untouched_days = 30
+build_days = 30
+build_warn_gb = 1
+pacman_warn_gb = 2
+journal_warn_gb = 1
+coredump_warn_gb = 1
+skip = []                   # ~/.cache folder names never to report
+
+[memory]
+hog_mb = 300
+idle_cpu_percent = 0.1
+allowlist = [&quot;firefox&quot;, &quot;zen&quot;, &quot;chromium&quot;, &quot;code&quot;, &quot;zed&quot;, &quot;nvim&quot;, &quot;…&quot;]   # replaces the default list
+pressure_some_avg300 = 10.0
+pressure_full_avg60 = 5.0
+swap_warn_percent = 50
+swap_error_percent = 85
+
+[logs]
+days = 14
+
+[ignore]
+patterns = [&quot;^kosha:sangam:&quot;]   # regexes on a finding&#x27;s id or title: hidden like an ignore</code></pre>
+<p>State lives in <code>~/.local/state/dhanvantari/</code> (<code>findings.json</code>, <code>live.json</code>, <code>ignores.json</code>, <code>notified.json</code>, <code>trend.json</code>, <code>procs.json</code>, <code>journal.cursor</code>), every file written atomically. Diagnostics go to stderr, so the journal: <code>journalctl --user -u dhanvantari-watch -u dhanvantari-check</code> (or <code>vayu-logs dhanvantari-watch</code>).</p>
+<h2 id="for-ai-agents"><a class="anchor" href="#for-ai-agents">#</a>For AI agents</h2>
+<p><code>dhanvantari mcp</code> is an MCP server on stdio with five tools: <code>status</code>, <code>findings</code>, <code>logs</code> (a tool's trend and recent lines), <code>check</code> (runs the sweep) and <code>fix</code> (opens the fix in dvarapala and waits for the user's answer). An agent never cleans by hand what Dhanvantari reports; it proposes the fix and the user approves it. In Vayu, vishvakarma registers it for every agent.</p>
+<h2 id="troubleshooting"><a class="anchor" href="#troubleshooting">#</a>Troubleshooting</h2>
+<ul><li><strong>No system units in the findings or logs.</strong> You can't read the system journal: add yourself to <code>systemd-journal</code> (<code>dhanvantari doctor</code> says so).</li><li><strong>Notifications have no buttons.</strong> Your notification server doesn't do actions; <code>dhanvantari status</code> and the panel still have everything.</li><li><strong>Fix does nothing.</strong> <code>dvarapala</code> isn't installed, or you declined in its window: <code>dhanvantari fix ID</code> prints what happened to each command.</li><li><strong>The bar doesn't change.</strong> The module needs <code>&quot;signal&quot;: 9</code> (or your <code>[bar] signal</code>), and waybar has to be running when Dhanvantari signals.</li><li><strong>Something is reported that's fine for you.</strong> <code>dhanvantari ignore ID</code>, or <code>[ignore] patterns</code>, or for an idle process <code>[memory] allowlist</code>.</li></ul>
+<h2 id="development"><a class="anchor" href="#development">#</a>Development</h2>
+<pre class="code" data-lang="sh"><code>python -m py_compile dhanvantari/*.py bin/dhanvantari tests/*.py
+python -m unittest discover -s tests          # made-up data only
+python3 scripts/keybinds.py                   # after changing dhanvantari/vim.py
+python3 scripts/build-site.py                 # after changing README, CHANGELOG or docs/adr
+DHANVANTARI_DEMO=1 bin/dhanvantari            # made-up findings</code></pre>
+<p>The core (<code>cli</code>, <code>watcher</code>, <code>checks</code>, <code>journal</code>, <code>store</code>, <code>fixes</code>, <code>notify</code>, <code>mcp</code>) is standard library only and never imports Vyom or GTK; <code>dhanvantari/panel.py</code> is the Vyom panel, loaded only by Vyom. See <a href="https://github.com/Theyashsawarkar/dhanvantari/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+<h2 id="license"><a class="anchor" href="#license">#</a>License</h2>
+<p><a href="https://github.com/Theyashsawarkar/dhanvantari/blob/main/LICENSE">MIT</a></p></article>
+</main>
+<footer class="signoff">
+  <p class="sig">— Yash</p>
+  <p class="note">Thanks for looking. dhanvantari is one of the tools I use every day in Vayu, and it's free and open source: use it on its own, or with the whole desktop.</p>
+  <div class="row">
+    <span class="small">© 2026 · <a href="https://theyashsawarkar.dev/">Yash Sawarkar</a> · part of <a href="https://vayu.theyashsawarkar.dev/">Vayu</a> · MIT licence</span>
+    <nav class="links" aria-label="Project">
+      <a class="fl gh" href="https://github.com/Theyashsawarkar/dhanvantari" aria-label="GitHub"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></span><span class="lb" aria-hidden="true"><span class="t">GitHub</span></span></a>
+      <a class="fl rel" href="https://github.com/Theyashsawarkar/dhanvantari/releases" aria-label="Releases"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1a1 1 0 0 1 .7.3l7.2 7.2a1 1 0 0 1 0 1.4l-8.1 8.1a1 1 0 0 1-1.4 0l-7.2-7.2a1 1 0 0 1-.3-.7Z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg></span><span class="lb" aria-hidden="true"><span class="t">Releases</span></span></a>
+      <a class="fl bug" href="https://github.com/Theyashsawarkar/dhanvantari/issues" aria-label="Report a problem"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5V5a4 4 0 0 1 8 0v1.5"/><rect x="6" y="6.5" width="12" height="13" rx="6"/><path d="M12 11v8.5M3 12h3M18 12h3M4 7l2.5 1.5M20 7l-2.5 1.5M4 18l2.5-1.5M20 18l-2.5-1.5"/></svg></span><span class="lb" aria-hidden="true"><span class="t">Report a problem</span></span></a>
+    </nav>
+  </div>
+</footer>
+<nav class="dock" aria-label="Sections">
+  <a class="home" href="index.html#top" aria-label="dhanvantari, to the top"><img src="assets/logo.svg" alt="" width="34" height="34"></a>
+  <div class="tabs">
+    <a href="index.html"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5Z" fill="currentColor"/></svg><span class="lb">Home</span></a>
+    <a href="guide.html" class="on" aria-current="page"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5c3-1.3 6.2-1.3 9.5.8 3.3-2.1 6.5-2.1 9.5-.8v13c-3-1.3-6.2-1.3-9.5.8-3.3-2.1-6.5-2.1-9.5-.8Z"/><path d="M12 6.3v13"/></svg><span class="lb">Guide</span></a>
+    <a href="changelog.html"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1a1 1 0 0 1 .7.3l7.2 7.2a1 1 0 0 1 0 1.4l-8.1 8.1a1 1 0 0 1-1.4 0l-7.2-7.2a1 1 0 0 1-.3-.7Z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg><span class="lb">Changelog</span></a>
+    <a href="adr/index.html"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14 3.5V8h4M8.5 12.5h7M8.5 16h5"/></svg><span class="lb">Decisions</span></a>
+    <a href="https://github.com/Theyashsawarkar/dhanvantari"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="lb">GitHub</span></a>
+  </div>
+</nav>
+</body>
+</html>

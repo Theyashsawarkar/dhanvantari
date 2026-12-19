@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>dhanvantari: The desktop&#x27;s health tracker: it watches every log, sweeps units, disk, Docker, caches and memory, tells you what&#x27;s out of place, and fixes only what you approve.</title>
+<meta name="description" content="The desktop&#x27;s health tracker: it watches every log, sweeps units, disk, Docker, caches and memory, tells you what&#x27;s out of place, and fixes only what you approve.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="dhanvantari: The desktop&#x27;s health tracker: it watches every log, sweeps units, disk, Docker, caches and memory, tells you what&#x27;s out of place, and fixes only what you approve.">
+<meta property="og:description" content="The desktop&#x27;s health tracker: it watches every log, sweeps units, disk, Docker, caches and memory, tells you what&#x27;s out of place, and fixes only what you approve.">
+<meta property="og:image" content="https://dhanvantari.theyashsawarkar.dev/assets/tour/poster.webp">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/tiro-vayu.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* the page waits, hidden, for its fonts (home.js then adds "ready"); if that never comes, show it anyway */
+document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("ready")},2500)</script>
+<link rel="stylesheet" href="assets/home.css">
+<script src="assets/home.js" defer></script>
+</head>
+<body id="top">
+<canvas class="breeze" aria-hidden="true"></canvas>
+<header class="hero">
+  <a class="brand" href="#top" aria-label="dhanvantari"><img class="logo tile" src="assets/logo.svg" alt="" width="76" height="76"><span aria-hidden="true">dhanvantari</span></a>
+  <h1 class="verse long" lang="sa"><span class="sr-only" lang="en">dhanvantari. </span><span class="l1">स वै भगवतः साक्षाद्विष्णोरंशांशसम्भवः ।</span><span class="l2">धन्वन्तरिरिति ख्यात आयुर्वेददृगिज्यभाक् ॥</span></h1>
+  <p class="gloss">He was indeed a portion of a portion of Lord Viṣṇu himself, known as Dhanvantari, the seer of Āyurveda, the science of life, who receives a share of the offerings.<cite>Bhāgavata Purāṇa 8.8.34</cite></p>
+  <div class="hero-row">
+    <div class="pitch">
+      <p class="lead">Your desktop's health, watched.</p>
+      <p class="more">Dhanvantari follows every log as it's written and sweeps units, disk, Docker, caches and memory every six hours. When something is out of place it tells you once, with the exact commands that fix it, and runs them only after you approve them in dvarapala.</p>
+      <div class="cta"><a class="btn primary" href="#install">Install dhanvantari</a><a class="btn" href="#features">See what it does</a></div>
+    </div>
+    <figure class="video still" id="tour"><img src="assets/screenshots/dhanvantari.webp" alt="dhanvantari: The desktop&#x27;s health tracker: it watches every log, sweeps units, disk, Docker, caches and memory, tells you what&#x27;s out of place, and fixes only what you approve." loading="eager"></figure>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="why" class="block" aria-labelledby="why-h">
+    <div class="head"><h2 id="why-h">Made to stay out of your way</h2><p>What dhanvantari is built around.</p></div>
+    <div class="ideas glass"><div class="idea"><span class="orb" aria-hidden="true"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><h3>Crash Loops Caught</h3><p>A service that fails and restarts all day no longer hides.</p></div><div class="idea"><span class="orb" aria-hidden="true"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3.5l2.5-6 4 12 2.5-6H21"/></svg></span><h3>Event-Driven</h3><p>It follows the journal: nothing polls, nothing wakes.</p></div><div class="idea"><span class="orb" aria-hidden="true"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6Z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></svg></span><h3>Fixes You Approve</h3><p>Never cleans by itself. Every fix asks you first.</p></div></div>
+  </section>
+  <section id="features" class="block" aria-labelledby="features-h">
+    <div class="head"><h2 id="features-h">What it does</h2><p>Everything dhanvantari does, in one list.</p></div>
+    <div class="group glass"><div class="feats"><div class="feat"><b>Live, without polling.</b><span>One <code>journalctl --follow</code> for the system and user journals: errors, unit failures and coredumps arrive as they're written.</span></div><div class="feat"><b>Crash loops caught.</b><span>A unit that fails 3 times in 10 minutes is a crash loop, even when <code>Restart=</code> brings it back each time and it never shows as failed.</span></div><div class="feat"><b>New errors, per tool.</b><span>Each error's message is reduced to a signature (numbers, hex, ids and paths taken out) and kept per tool.</span></div><div class="feat"><b>One notification, not twenty.</b><span>Errors arriving within 30 seconds are told together.</span></div><div class="feat"><b>A sweep every 6 hours.</b><span>Failed and restarting units (user and system), Vayu's drift (<code>vayu-verify</code>, <code>kosha doctor</code>), disk use, Docker's reclaimable space, pacman's and yay's caches, big untouched caches, the journal and…</span></div><div class="feat"><b>Every log, counted.</b><span>Each tool's errors and warnings per day for 14 days, read incrementally (only what's new since the last sweep).</span></div><div class="feat"><b>Fixes you approve.</b><span>The exact commands, through dvarapala: as you or as root, each with its reason.</span></div><div class="feat"><b>A bar dot only when something's wrong.</b><span><code>dhanvantari bar</code> for waybar, refreshed by a signal, not an interval.</span></div><div class="feat"><b>A panel</b><span>in Vyom: Now, Logs (a 14-day chart and recent lines per tool) and Resources.</span></div><div class="feat"><b>For agents</b><span><code>dhanvantari mcp</code>, so an AI agent reads the same findings and proposes the same fixes, through your approval.</span></div></div></div>
+  </section>
+  <section id="install" class="block" aria-labelledby="install-h">
+    <div class="head"><h2 id="install-h">Install dhanvantari</h2><p>One line with kosha, or by hand from the repository.</p></div>
+    <div class="chan" role="radiogroup" aria-label="How to install" data-repo="Theyashsawarkar/dhanvantari">
+      <button class="ch glass" type="button" role="radio" aria-checked="true" data-cmd="kosha install dhanvantari">
+        <span class="top"><span class="dot" aria-hidden="true"></span><span class="name">With kosha</span><span class="ver" data-ver="stable"></span></span>
+        <span class="what">Vayu's package manager: the newest release, its dependencies, and updates with <code>kosha update</code>.</span>
+        <span class="tag good">The easy way</span></button>
+      <button class="ch glass" type="button" role="radio" aria-checked="false" tabindex="-1" data-cmd="git clone https://github.com/Theyashsawarkar/dhanvantari ~/.local/share/dhanvantari">
+        <span class="top"><span class="dot" aria-hidden="true"></span><span class="name">By hand</span><span class="ver">main</span></span>
+        <span class="what">Straight from the repository, without kosha. The guide has every step.</span>
+        <span class="tag wait">You keep it updated</span></button>
+    </div>
+    <pre class="snippet"><code id="install-cmd">kosha install dhanvantari</code><button class="copy" type="button">Copy</button></pre>
+    <div class="checks">
+      
+      <div><h3>It does</h3><p class="row"><i class="ok" aria-hidden="true">✓</i><span>Installs the newest release of dhanvantari</span></p><p class="row"><i class="ok" aria-hidden="true">✓</i><span>Brings what it depends on</span></p><p class="row"><i class="ok" aria-hidden="true">✓</i><span><code>kosha update</code> keeps it current; <code>kosha remove</code> takes it away</span></p></div>
+      <div><h3>If something fails</h3>
+        <p class="row"><i class="look" aria-hidden="true">!</i><span><code>kosha doctor</code> says what's wrong</span></p>
+        <p class="row"><i class="look" aria-hidden="true">!</i><span><a href="guide.html#troubleshooting">Troubleshooting</a> lists known problems</span></p>
+        <p class="row"><i class="look" aria-hidden="true">!</i><span><a href="https://github.com/Theyashsawarkar/dhanvantari/issues">Report a problem</a> on GitHub</span></p></div>
+    </div>
+  </section>
+  <section id="docs" class="block" aria-labelledby="docs-h">
+    <div class="head"><h2 id="docs-h">Read more</h2></div>
+    <nav class="bento n6" aria-labelledby="docs-h"><a class="bx glass b-guide" href="guide.html"><h3>The guide</h3><p>Everything in one page: install, use, configure.</p><span class="art lines" aria-hidden="true"><span>How it works</span><span>Usage</span><span>The panel</span><span>What it checks</span><span>Configuration</span><span>For AI agents</span></span></a><a class="bx glass b-use" href="guide.html#usage"><h3>Usage</h3><p>Every key and command.</p></a><a class="bx glass b-conf" href="guide.html#configuration"><h3>Configuration</h3><p>Every setting, and where it lives.</p></a><a class="bx glass b-tr" href="guide.html#troubleshooting"><h3>Troubleshooting</h3><p>Problems by what you see, each with its fix.</p></a><a class="bx glass b-adr" href="adr/index.html"><h3>Decisions</h3><p>4 recorded: what was chosen, and why.</p></a><a class="bx glass b-log" href="changelog.html"><h3>Changelog</h3><p>What changed and why, newest first.</p><span class="art logline"><time>v0.1.0</time><span>The watcher (dhanvantari watch, the user service dhanvantari-watch.service): one journalctl --follow over the </span></span></a></nav>
+  </section>
+  
+</main>
+
+<footer class="signoff">
+  <p class="sig">— Yash</p>
+  <p class="note">Thanks for looking. dhanvantari is one of the tools I use every day in Vayu, and it's free and open source: use it on its own, or with the whole desktop.</p>
+  <div class="row">
+    <span class="small">© 2026 · <a href="https://theyashsawarkar.dev/">Yash Sawarkar</a> · part of <a href="https://vayu.theyashsawarkar.dev/">Vayu</a> · MIT licence</span>
+    <nav class="links" aria-label="Project">
+      <a class="fl gh" href="https://github.com/Theyashsawarkar/dhanvantari" aria-label="GitHub"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></span><span class="lb" aria-hidden="true"><span class="t">GitHub</span></span></a>
+      <a class="fl rel" href="https://github.com/Theyashsawarkar/dhanvantari/releases" aria-label="Releases"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1a1 1 0 0 1 .7.3l7.2 7.2a1 1 0 0 1 0 1.4l-8.1 8.1a1 1 0 0 1-1.4 0l-7.2-7.2a1 1 0 0 1-.3-.7Z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg></span><span class="lb" aria-hidden="true"><span class="t">Releases</span></span></a>
+      <a class="fl bug" href="https://github.com/Theyashsawarkar/dhanvantari/issues" aria-label="Report a problem"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5V5a4 4 0 0 1 8 0v1.5"/><rect x="6" y="6.5" width="12" height="13" rx="6"/><path d="M12 11v8.5M3 12h3M18 12h3M4 7l2.5 1.5M20 7l-2.5 1.5M4 18l2.5-1.5M20 18l-2.5-1.5"/></svg></span><span class="lb" aria-hidden="true"><span class="t">Report a problem</span></span></a>
+    </nav>
+  </div>
+</footer>
+<nav class="dock" aria-label="Sections">
+  <a class="home" href="index.html#top" aria-label="dhanvantari, to the top"><img src="assets/logo.svg" alt="" width="34" height="34"></a>
+  <div class="tabs">
+    <a href="#tour"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5Z" fill="currentColor"/></svg><span class="lb">Tour</span></a>
+    <a href="#features"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.4L12 15.5l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6Z"/></svg><span class="lb">Features</span></a>
+    <a href="#install"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg><span class="lb">Install</span></a>
+    <a href="#docs"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5c3-1.3 6.2-1.3 9.5.8 3.3-2.1 6.5-2.1 9.5-.8v13c-3-1.3-6.2-1.3-9.5.8-3.3-2.1-6.5-2.1-9.5-.8Z"/><path d="M12 6.3v13"/></svg><span class="lb">Docs</span></a>
+    <a href="https://github.com/Theyashsawarkar/dhanvantari"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="lb">GitHub</span></a>
+  </div>
+</nav>
+</body>
+</html>

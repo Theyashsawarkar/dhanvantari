@@ -1,0 +1,7 @@
+/* Dhanvantari's panel: only what Vyom's style.css doesn't have. Colours are
+   the theme's (@peach, @red...), colour only where it means something. */
+
+/* A fix's commands: peach, what to look at (and copy); a root one in red,
+   what can't be undone without you. */
+.plugin-dhanvantari .dhv-cmd { color: @peach; }
+.plugin-dhanvantari .dhv-cmd.root { color: @red; }

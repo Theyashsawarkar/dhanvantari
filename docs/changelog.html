@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Changelog · dhanvantari</title>
+<meta name="description" content="Every change to dhanvantari, newest first. Releases are git tags; the source is [CHANGELOG.md](https://github.com/Theyashsawarkar/dhanvantari/blob/main/CHANGELOG.md).">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Changelog · dhanvantari">
+<meta property="og:description" content="Every change to dhanvantari, newest first. Releases are git tags; the source is [CHANGELOG.md](https://github.com/Theyashsawarkar/dhanvantari/blob/main/CHANGELOG.md).">
+<meta property="og:image" content="https://dhanvantari.theyashsawarkar.dev/assets/tour/poster.webp">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/tiro-vayu.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* the page waits, hidden, for its fonts (home.js then adds "ready"); if that never comes, show it anyway */
+document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("ready")},2500)</script>
+<link rel="stylesheet" href="assets/home.css">
+<script src="assets/home.js" defer></script>
+</head>
+<body id="top">
+<canvas class="breeze" aria-hidden="true"></canvas>
+<header class="doc-head wrap">
+  <a class="brand" href="index.html" aria-label="dhanvantari, home"><img class="logo tile" src="assets/logo.svg" alt="" width="56" height="56"><span aria-hidden="true">dhanvantari</span></a>
+  <h1>Changelog</h1>
+  <p class="sub">Every change to dhanvantari, newest first. Releases are git tags; the source is <a href="https://github.com/Theyashsawarkar/dhanvantari/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+</header>
+<main class="doc wrap">
+  <nav class="toc glass" aria-label="On this page"><p>On this page</p><a href="#v010" class="l2">v0.1.0</a></nav>
+  <article class="prose"><section class="release"><h2 id="v010">v0.1.0<span class="date">2026-12-19</span><a class="rel" href="https://github.com/Theyashsawarkar/dhanvantari/releases/tag/v0.1.0">Release notes</a></h2><p>The first release: the desktop's health tracker.</p>
+<ul><li><strong>The watcher</strong> (<code>dhanvantari watch</code>, the user service <code>dhanvantari-watch.service</code>): one <code>journalctl --follow</code> over the system and user journals, for lines at <code>err</code> or worse and systemd's unit-failure and coredump lines. A blocking read: with nothing happening, nothing wakes.</li><li><strong>Crash loops</strong>: 3 failures of one unit within 10 minutes, told once, even when <code>Restart=</code> brings it back each time and it never shows as failed.</li><li><strong>New error signatures per tool</strong>: numbers, hex, ids and paths taken out of the message; told once, then quiet for 6 hours. Errors arriving within 30 seconds make one notification. The counts are kept.</li><li><strong>The sweep</strong> (<code>dhanvantari check</code>, on <code>dhanvantari-check.timer</code>: 10 minutes after login and every 6 hours, <code>Persistent=true</code>): failed and restarting units, <code>kosha doctor</code> and <code>vayu-verify</code>, disk use, Docker's reclaimable space (untagged and unused images, build cache, containers stopped over 30 days ago; volumes reported, never removed), pacman's and yay's caches, big untouched <code>~/.cache</code> folders, the journal and core dumps, idle memory hogs, memory pressure, swap, duplicate daemons, and every tool's errors and warnings per day (14 days, read incrementally with <code>--cursor-file</code>).</li><li><strong>Fixes you approve</strong>: <code>dhanvantari fix ID</code> shows the exact commands and sends them to dvarapala; nothing runs until you approve it. Never automatic.</li><li><strong>Notifications</strong> with Fix, Ignore and Details, from a detached child so nothing waits on them; only new or worse findings notify.</li><li><code>dhanvantari bar</code> for a waybar module (hidden when all is well), refreshed by <code>pkill -RTMIN+9 waybar</code>, not an interval.</li><li><code>status</code>, <code>logs</code>, <code>ignore</code>, <code>unignore</code>, <code>doctor</code>, <code>install</code> / <code>uninstall</code>, and <code>mcp</code> (an MCP server: status, findings, logs, check, fix).</li><li><strong>The Vyom panel</strong>: Now, Logs (a 14-day chart and recent lines per tool) and Resources; vim keys, normal mode first, every fix asked twice (here, then in dvarapala), every ignore undone with <code>u</code>.</li><li><code>DHANVANTARI_DEMO=1</code>: made-up data for screenshots and trying it out.</li></ul></section></article>
+</main>
+<footer class="signoff">
+  <p class="sig">— Yash</p>
+  <p class="note">Thanks for looking. dhanvantari is one of the tools I use every day in Vayu, and it's free and open source: use it on its own, or with the whole desktop.</p>
+  <div class="row">
+    <span class="small">© 2026 · <a href="https://theyashsawarkar.dev/">Yash Sawarkar</a> · part of <a href="https://vayu.theyashsawarkar.dev/">Vayu</a> · MIT licence</span>
+    <nav class="links" aria-label="Project">
+      <a class="fl gh" href="https://github.com/Theyashsawarkar/dhanvantari" aria-label="GitHub"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></span><span class="lb" aria-hidden="true"><span class="t">GitHub</span></span></a>
+      <a class="fl rel" href="https://github.com/Theyashsawarkar/dhanvantari/releases" aria-label="Releases"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1a1 1 0 0 1 .7.3l7.2 7.2a1 1 0 0 1 0 1.4l-8.1 8.1a1 1 0 0 1-1.4 0l-7.2-7.2a1 1 0 0 1-.3-.7Z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg></span><span class="lb" aria-hidden="true"><span class="t">Releases</span></span></a>
+      <a class="fl bug" href="https://github.com/Theyashsawarkar/dhanvantari/issues" aria-label="Report a problem"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5V5a4 4 0 0 1 8 0v1.5"/><rect x="6" y="6.5" width="12" height="13" rx="6"/><path d="M12 11v8.5M3 12h3M18 12h3M4 7l2.5 1.5M20 7l-2.5 1.5M4 18l2.5-1.5M20 18l-2.5-1.5"/></svg></span><span class="lb" aria-hidden="true"><span class="t">Report a problem</span></span></a>
+    </nav>
+  </div>
+</footer>
+<nav class="dock" aria-label="Sections">
+  <a class="home" href="index.html#top" aria-label="dhanvantari, to the top"><img src="assets/logo.svg" alt="" width="34" height="34"></a>
+  <div class="tabs">
+    <a href="index.html"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5Z" fill="currentColor"/></svg><span class="lb">Home</span></a>
+    <a href="guide.html"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5c3-1.3 6.2-1.3 9.5.8 3.3-2.1 6.5-2.1 9.5-.8v13c-3-1.3-6.2-1.3-9.5.8-3.3-2.1-6.5-2.1-9.5-.8Z"/><path d="M12 6.3v13"/></svg><span class="lb">Guide</span></a>
+    <a href="changelog.html" class="on" aria-current="page"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1a1 1 0 0 1 .7.3l7.2 7.2a1 1 0 0 1 0 1.4l-8.1 8.1a1 1 0 0 1-1.4 0l-7.2-7.2a1 1 0 0 1-.3-.7Z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg><span class="lb">Changelog</span></a>
+    <a href="adr/index.html"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14 3.5V8h4M8.5 12.5h7M8.5 16h5"/></svg><span class="lb">Decisions</span></a>
+    <a href="https://github.com/Theyashsawarkar/dhanvantari"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="lb">GitHub</span></a>
+  </div>
+</nav>
+</body>
+</html>
