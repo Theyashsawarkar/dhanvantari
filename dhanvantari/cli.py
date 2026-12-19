@@ -436,7 +436,21 @@ def parser():
     return p
 
 
+def user_path():
+    """Put the user's own bin folders on PATH. systemd user units and some
+    MCP clients start us with a bare PATH, and then kosha, vayu-verify and
+    dvarapala (all in ~/.local/bin) looked missing: their checks were
+    skipped without a word."""
+    home = os.path.expanduser("~")
+    have = os.environ.get("PATH", "").split(os.pathsep)
+    extra = [d for d in (os.path.join(home, ".local", "bin"), "/usr/local/bin")
+             if d not in have and os.path.isdir(d)]
+    if extra:
+        os.environ["PATH"] = os.pathsep.join(extra + [x for x in have if x])
+
+
 def main(argv=None):
+    user_path()
     a = parser().parse_args(argv)
     setup_logging(a.verbose)
     cfg = config.load()

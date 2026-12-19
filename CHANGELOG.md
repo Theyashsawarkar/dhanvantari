@@ -2,6 +2,13 @@
 
 Newest first. Releases are tags (`vX.Y.Z`).
 
+## v0.1.1 -- 2026-12-19
+
+- **The sweep's timer skipped kosha and vayu-verify without a word.** systemd
+  starts user units with a bare PATH, so commands in `~/.local/bin` looked
+  missing and their checks were left out. Dhanvantari now puts
+  `~/.local/bin` (and `/usr/local/bin`) on its own PATH when they aren't there.
+
 ## v0.1.0 -- 2026-12-19
 
 The first release: the desktop's health tracker.
