@@ -19,40 +19,10 @@
     const W = 2 * Math.PI;
     const at = (el) => { const h = host.getBoundingClientRect(), r = el.getBoundingClientRect();
       return { x: r.left - h.left - host.clientLeft, y: r.top - h.top - host.clientTop, w: r.width, h: r.height }; };
-    let cur = null, raf = 0, last = 0, idle = 0, live = false, p = null, v = { x: 0, y: 0, w: 0, h: 0 }, goal = null, want = false;
-    // Where el will be once the dock stops moving. Pointing at a tab folds the last one's name and opens this one's,
-    // and the centred dock re-centres: chasing the live rect, the lens ran past the tab and came back (2026-12-19).
-    // So it aims at the settled rect: where a hidden copy of the bar, transitions off, has it;
-    // taken again whenever a new transition starts.
-    const busy = () => (host.getAnimations ? host.getAnimations({ subtree: true }).filter((a) => a.effect && a.effect.target !== lens) : []);
-    const settled = (el) => { if (!busy().length) return at(el);   // nothing moving: where it is now
-      // A hidden copy of the bar with transitions off shows where everything ends up, without touching the live
-      // animations (seeking them to their end and back left every passed tab open in Chromium). Inserted,
-      // measured and removed in one task: never painted.
-      let c = null;
-      try {
-        if (!document.getElementById("glide-measure")) document.head.append(Object.assign(document.createElement("style"), { id: "glide-measure",
-          textContent: ".glide-measure,.glide-measure *{transition:none!important;animation:none!important}" }));
-        const k = [...host.querySelectorAll("*")].indexOf(el);
-        if (k < 0) return at(el);
-        c = host.cloneNode(true); const m = [...c.querySelectorAll("*")][k];
-        c.querySelectorAll(".glide-lens").forEach((n) => n.remove());
-        c.classList.add("glide-measure"); c.setAttribute("aria-hidden", "true"); c.inert = true;
-        const cs = getComputedStyle(host);
-        Object.assign(c.style, { visibility: "hidden", pointerEvents: "none" });
-        if (!/^(fixed|absolute)$/.test(cs.position)) Object.assign(c.style, { position: "absolute", margin: "0", left: host.offsetLeft + "px",
-          top: host.offsetTop + "px", width: /inline/.test(cs.display) ? "" : host.getBoundingClientRect().width + "px" });
-        host.after(c);
-        const h = c.getBoundingClientRect(), r = m.getBoundingClientRect();
-        return { x: r.left - h.left - c.clientLeft, y: r.top - h.top - c.clientTop, w: r.width, h: r.height };
-      } catch (e) { return null; }            // anything odd: back to following the live rect
-      finally { if (c) c.remove(); } };
-    // a tab change starts ~30 transitions, each firing transitionrun: measure once, on the next frame
-    const aim = () => { want = true; if (cur && !raf) { last = 0; raf = requestAnimationFrame(step); } };
+    let cur = null, raf = 0, last = 0, idle = 0, live = false, p = null, v = { x: 0, y: 0, w: 0, h: 0 };
     const step = (now) => {
       let dt = Math.min(0.25, (now - (last || now)) / 1000); last = now;
-      if (cur && want) { want = false; goal = busy().length ? settled(cur) : null; }
-      if (cur) { const g = goal || at(cur);
+      if (cur) { const g = at(cur);
         while (dt > 0) { const s = Math.min(1 / 120, dt); dt -= s;
           for (const k of ["x", "y", "w", "h"]) { v[k] += (W * W * (g[k] - p[k]) - 2 * W * v[k]) * s; p[k] += v[k] * s; } } }
       const sx = Math.min(22, Math.abs(v.x) * 0.045), sy = Math.min(22, Math.abs(v.y) * 0.045);
@@ -65,12 +35,9 @@
       clearTimeout(idle);
       if (!cur) { p = at(el); v = { x: 0, y: 0, w: 0, h: 0 }; }
       cur = el; live = true; host.classList.add("gliding");
+      if (!raf) { last = 0; raf = requestAnimationFrame(step); }
       items.forEach((i) => i.classList.toggle("hot", i === el));
-      aim();
     };
-    host.addEventListener("transitionrun", aim);
-    host.addEventListener("transitionend", () => { if (!busy().length) goal = null; });
-    addEventListener("resize", aim, { passive: true });
     host.addEventListener("pointermove", (e) => { const el = items.find((i) => i.contains(e.target)); if (el && (el !== cur || !host.classList.contains("gliding"))) pick(el); });
     host.addEventListener("pointerleave", () => { host.classList.remove("gliding"); items.forEach((i) => i.classList.remove("hot")); idle = setTimeout(() => { live = false; cur = null; }, 1100); });
   }
