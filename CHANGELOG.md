@@ -2,6 +2,10 @@
 
 Newest first. Releases are tags (`vX.Y.Z`).
 
+## Unreleased
+
+- `dhanvantari bar --no-icon`: only the count, for a bar that draws its own icon.
+
 ## v0.1.2 -- 2026-12-19
 
 - **A tool with two kosha findings showed up as a tool named "├".** `kosha

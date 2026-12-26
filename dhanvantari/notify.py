@@ -112,9 +112,10 @@ def signal_bar(cfg):
     subprocess.run(["pkill", f"-RTMIN+{n}", "-x", "waybar"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def bar(shown):
+def bar(shown, icon=True):
     """The waybar module's JSON: no text (the module hides) when all is well,
-    else a dot and the count, class warn or error."""
+    else a dot and the count, class warn or error. icon=False: only the count,
+    for a bar that draws its own icon."""
     from . import findings as F
     real = [f for f in shown if f.get("severity") in ("warn", "error")]
     if not real:
@@ -126,5 +127,5 @@ def bar(shown):
     c = F.counts(real)
     head = " · ".join(x for x in (f"{c['error']} error{'s' * (c['error'] != 1)}" if c["error"] else "",
                                   f"{c['warn']} warning{'s' * (c['warn'] != 1)}" if c["warn"] else "") if x)
-    return {"text": f"● {len(real)}", "class": sev, "alt": sev,
+    return {"text": f"● {len(real)}" if icon else str(len(real)), "class": sev, "alt": sev,
             "tooltip": f"Dhanvantari: {head}\n" + "\n".join(lines)}

@@ -294,7 +294,7 @@ def cmd_unignore(a, cfg):
 
 def cmd_bar(a, cfg):
     shown, _, _ = store.current(cfg)
-    print(json.dumps(notify.bar(shown)))
+    print(json.dumps(notify.bar(shown, icon=not a.no_icon)))
     return 0
 
 
@@ -424,7 +424,8 @@ def parser():
     s = sub.add_parser("unignore", help="list what's muted, or unmute")
     s.add_argument("id", nargs="?")
     s.add_argument("--all", action="store_true")
-    sub.add_parser("bar", help="one line of JSON for waybar")
+    s = sub.add_parser("bar", help="one line of JSON for waybar")
+    s.add_argument("--no-icon", action="store_true", help="only the count, for a bar that draws its own icon")
     s = sub.add_parser("doctor", help="is everything it needs in place?")
     s.add_argument("--json", action="store_true")
     s = sub.add_parser("install", help="write and start the user units")

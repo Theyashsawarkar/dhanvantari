@@ -88,6 +88,8 @@ class Notify(unittest.TestCase):
     def test_bar(self):
         self.assertEqual(notify.bar([])["text"], "")
         self.assertEqual(notify.bar([f("n", "info")])["text"], "")       # notes alone keep it hidden
+        self.assertEqual(notify.bar([f("a", "warn"), f("b", "warn")], icon=False)["text"], "2")
+        self.assertEqual(notify.bar([], icon=False)["text"], "")
         b = notify.bar([f("a", "warn"), f("b", "error"), f("n", "info")])
         self.assertEqual((b["text"], b["class"]), ("● 2", "error"))
         self.assertIn("1 error · 1 warning", b["tooltip"])
